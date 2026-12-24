@@ -21,7 +21,6 @@
 
 - **在线站点（无需登录 ChatGPT，完全免费托管）**：https://shiguang-earth.litawang271.workers.dev/
 - **项目交付说明（PDF 版，共 4 页 A4）**：[拾光地球-项目交付说明.pdf](./拾光地球-项目交付说明.pdf)
-- **项目交付说明（交互网页版）**：[项目交付说明.html](./项目交付说明.html)
 - **离线演示（双击即开，仅访客模式）**：[离线演示/index.html](./离线演示/index.html)
 
 ---
@@ -76,7 +75,6 @@ STORAGE (D1 数据库存账号/档案/小图 · Workers KV 存 ≤24MB 大图原
 | `项目源码/scripts/build.mjs` | 零依赖构建脚本（`npm run build` 打包产出 `dist/server/index.js`） |
 | `离线演示/` | 与在线版同步的免服务端本地演示包 |
 | `拾光地球-项目交付说明.pdf` | 4 页 A4 排版课程交付说明文档 |
-| `项目交付说明.html` | 可交互网页版课程交付说明 |
 
 ---
 
