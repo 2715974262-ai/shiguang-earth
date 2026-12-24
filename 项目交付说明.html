@@ -1,0 +1,1273 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拾光地球 · Vibe Coding 课程项目交付说明</title>
+<meta name="theme-color" content="#080d1a">
+<link rel="icon" type="image/png" sizes="64x64" href="./离线演示/favicon.png">
+<style>
+@font-face{font-family:"Bodoni Moda";src:url("./离线演示/fonts/BodoniModa-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url("./离线演示/fonts/Manrope-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Manrope;src:url("./离线演示/fonts/Manrope-Semibold.ttf") format("truetype");font-weight:600;font-display:swap}
+
+:root {
+  color-scheme: dark;
+  --bg: #070b16;
+  --bg-elev: #0d1527;
+  --panel: linear-gradient(155deg, rgba(26, 38, 62, 0.86), rgba(14, 21, 38, 0.92));
+  --card: rgba(15, 24, 43, 0.72);
+  --card-hover: rgba(24, 37, 64, 0.88);
+  --text: #f0f4fc;
+  --muted: #a9b8d4;
+  --subtle: #7989aa;
+  --accent: #ff7a66;
+  --accent-soft: #ffaa96;
+  --gold: #f5d48a;
+  --cyan: #89d7ff;
+  --cold: #9dbcff;
+  --green: #9ad8ae;
+  --line: rgba(157, 188, 255, 0.16);
+  --line-strong: rgba(157, 188, 255, 0.30);
+  --radius-xl: 28px;
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --pill: 999px;
+  --shadow: 0 24px 64px rgba(2, 5, 14, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --ui-font: Manrope, "PingFang SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --display-font: "Bodoni Moda", "Noto Serif SC", "Songti SC", serif;
+  --mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; background: var(--bg); }
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 15px/1.7 var(--ui-font);
+  background:
+    radial-gradient(ellipse 75% 48% at 78% -4%, rgba(56, 94, 178, 0.30), transparent 62%),
+    radial-gradient(ellipse 55% 40% at 12% 18%, rgba(255, 122, 102, 0.10), transparent 58%),
+    radial-gradient(ellipse 65% 45% at 88% 72%, rgba(137, 215, 255, 0.09), transparent 60%),
+    var(--bg);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+::selection { background: var(--cold); color: #080d1a; }
+p, h1, h2, h3, h4, figure, dl, dd, ul { margin: 0; }
+a { color: #bdd4ff; text-underline-offset: 3px; }
+code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  color: #dbe8ff;
+  background: rgba(157, 188, 255, 0.11);
+  border: 1px solid rgba(157, 188, 255, 0.16);
+  padding: 1px 6px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+/* Ambient star canvas */
+#starfield {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.72;
+}
+
+/* Sticky Navigation Bar */
+.toc-wrap {
+  position: sticky;
+  top: 14px;
+  z-index: 20;
+  width: min(1040px, calc(100% - 28px));
+  margin: 16px auto 0;
+}
+.toc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 8px 14px 8px 12px;
+  border-radius: var(--pill);
+  border: 1px solid var(--line-strong);
+  background: rgba(11, 18, 34, 0.78);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 12px 36px rgba(2, 6, 18, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+.toc-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.toc-brand img { width: 28px; height: 28px; border-radius: 50%; display: block; }
+.toc-links {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.toc-links::-webkit-scrollbar { display: none; }
+.toc-links a {
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--pill);
+  white-space: nowrap;
+  transition: color 180ms ease, background 180ms ease;
+}
+.toc-links a:hover { color: var(--text); background: rgba(157, 188, 255, 0.12); }
+.toc-links a.active {
+  color: #fff;
+  background: rgba(157, 188, 255, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.toc-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--pill);
+  background: linear-gradient(155deg, #ff9982, #ff6c59);
+  color: #16101d;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  flex: none;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 214, 0.5), 0 4px 14px rgba(255, 114, 92, 0.26);
+  transition: transform 180ms ease, filter 180ms ease;
+}
+.toc-cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+main {
+  position: relative;
+  z-index: 1;
+  width: min(1040px, calc(100% - 28px));
+  margin: 22px auto 72px;
+  display: grid;
+  gap: 22px;
+}
+
+/* Shared Glass Surfaces */
+.surface {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(60% 35% at 50% 0%, rgba(157, 188, 255, 0.08), transparent 70%);
+}
+
+/* Hero Section */
+.hero {
+  padding: 40px 42px 34px;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 216px;
+  gap: 32px;
+  align-items: center;
+}
+.hero-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  padding: 4px 12px;
+  border-radius: var(--pill);
+  border: 1px solid rgba(157, 188, 255, 0.24);
+  background: rgba(157, 188, 255, 0.09);
+  color: #c8dcff;
+}
+.pill-badge.live {
+  border-color: rgba(154, 216, 174, 0.36);
+  background: rgba(154, 216, 174, 0.10);
+  color: #c7f0d4;
+}
+.pill-badge.live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+.pill-badge.coral {
+  border-color: rgba(255, 138, 118, 0.36);
+  background: rgba(255, 122, 102, 0.12);
+  color: #ffc5b8;
+}
+
+.hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.hero-logo {
+  width: 82px;
+  height: 82px;
+  flex: none;
+  border-radius: 22px;
+  filter: drop-shadow(0 10px 26px rgba(6, 12, 28, 0.65));
+}
+.hero h1 {
+  font: 600 clamp(38px, 6vw, 62px)/1.05 var(--ui-font);
+  letter-spacing: -0.04em;
+  background: linear-gradient(155deg, #ffffff 12%, #d8e5ff 64%, #9bb8ee);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-en {
+  margin-top: 4px;
+  font-size: 11.5px;
+  letter-spacing: 0.26em;
+  color: var(--subtle);
+  font-weight: 600;
+}
+.hero-sub {
+  margin-top: 16px;
+  font-size: 16px;
+  line-height: 1.7;
+  color: #c7d5ec;
+  max-width: 38em;
+}
+
+/* Access Cards */
+.access-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+.access-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--card);
+  transition: border-color 200ms ease, transform 200ms ease, background 200ms ease;
+}
+.access-card:hover {
+  border-color: var(--line-strong);
+  background: var(--card-hover);
+  transform: translateY(-2px);
+}
+.access-card.featured {
+  border-color: rgba(255, 146, 126, 0.34);
+  background: linear-gradient(150deg, rgba(255, 122, 102, 0.09), rgba(15, 24, 43, 0.82));
+}
+.access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 18px;
+  border-radius: var(--pill);
+  font: 600 13.5px/1.2 var(--ui-font);
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid var(--line-strong);
+  background: rgba(157, 188, 255, 0.10);
+  color: var(--text);
+  transition: all 180ms ease;
+}
+.btn:hover { border-color: var(--cold); background: rgba(157, 188, 255, 0.20); color: #fff; }
+.btn.primary {
+  border-color: rgba(255, 180, 160, 0.4);
+  background: linear-gradient(155deg, #ff9982 4%, #ff6c59 85%);
+  color: #171120;
+  box-shadow: inset 0 1px 0 rgba(255, 232, 214, 0.52), 0 8px 22px rgba(255, 114, 92, 0.24);
+}
+.btn.primary:hover { filter: brightness(1.07); color: #171120; }
+.btn.ghost {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  border-color: var(--line);
+  background: rgba(10, 17, 32, 0.6);
+}
+.btn.ghost:hover { color: #fff; border-color: var(--cold); }
+.access-note { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.url-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 8px 10px 8px 14px;
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+  background: rgba(8, 13, 26, 0.72);
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: #b5c9eb;
+}
+.url-bar span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Viewfinder QR Frame */
+.qr-card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px 18px 16px;
+  border-radius: 22px;
+  border: 1px solid var(--line-strong);
+  background: rgba(10, 16, 31, 0.78);
+  text-align: center;
+}
+.qr-frame {
+  position: relative;
+  padding: 10px;
+}
+.qr-frame::before, .qr-frame::after,
+.qr-corners::before, .qr-corners::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--cold);
+  opacity: 0.72;
+}
+.qr-frame::before { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 5px; }
+.qr-frame::after { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 5px; }
+.qr-corners::before { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 5px; }
+.qr-corners::after { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 5px; }
+#qrCanvas {
+  display: block;
+  width: 148px;
+  height: 148px;
+  border-radius: 12px;
+  background: #fff;
+  image-rendering: pixelated;
+}
+.qr-card figcaption { font-size: 12.5px; font-weight: 600; color: #dbe6fb; }
+.qr-card small { display: block; font-size: 11px; color: var(--subtle); margin-top: 2px; }
+
+/* Metrics Strip */
+.metrics-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.metric-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(157, 188, 255, 0.13);
+  background: rgba(157, 188, 255, 0.045);
+}
+.metric-box strong {
+  display: block;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.metric-box strong.gold { color: var(--gold); }
+.metric-box strong.cyan { color: var(--cyan); }
+.metric-box strong.coral { color: var(--accent-soft); }
+.metric-box small { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+/* Photo Strip Showcase */
+.photo-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+.photo-tile {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--line);
+  background: #0c1324;
+  box-shadow: 0 14px 36px rgba(2, 5, 14, 0.5);
+}
+.photo-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 420ms cubic-bezier(.16,1,.3,1);
+}
+.photo-tile:hover img { transform: scale(1.06); }
+.photo-tile figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 20px 10px 8px;
+  background: linear-gradient(to top, rgba(6, 10, 22, 0.88), transparent);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #f2f6ff;
+  white-space: nowrap;
+}
+.photo-tile figcaption small { font-size: 10.5px; color: var(--gold); font-weight: 400; }
+
+/* Section Layout */
+.section {
+  padding: 34px 38px;
+  scroll-margin-top: 84px;
+}
+.section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--cold);
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.section-kicker em { font-style: normal; color: var(--accent-soft); font-family: var(--mono); }
+.section h2 {
+  font-size: clamp(22px, 3vw, 28px);
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+.section-desc { font-size: 13.5px; color: var(--muted); max-width: 34em; }
+
+/* Purpose 3-Step Story */
+.story-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.story-card {
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.story-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.08em;
+}
+.story-card h3 { font-size: 16px; color: var(--text); }
+.story-card p { font-size: 13.8px; color: var(--muted); line-height: 1.7; }
+
+/* Feature Bento Grid */
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.feature-card {
+  padding: 22px 22px 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 200ms ease, background 200ms ease, transform 200ms ease;
+}
+.feature-card:hover {
+  border-color: var(--line-strong);
+  background: var(--card-hover);
+  transform: translateY(-2px);
+}
+.feature-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.feature-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: rgba(157, 188, 255, 0.12);
+  border: 1px solid rgba(157, 188, 255, 0.22);
+  color: var(--cold);
+}
+.feature-icon.gold { background: rgba(245, 212, 138, 0.13); border-color: rgba(245, 212, 138, 0.26); color: var(--gold); }
+.feature-icon.coral { background: rgba(255, 122, 102, 0.13); border-color: rgba(255, 122, 102, 0.26); color: var(--accent-soft); }
+.feature-icon.cyan { background: rgba(137, 215, 255, 0.13); border-color: rgba(137, 215, 255, 0.26); color: var(--cyan); }
+.feature-tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: rgba(157, 188, 255, 0.08);
+  border: 1px solid var(--line);
+  padding: 2px 10px;
+  border-radius: var(--pill);
+}
+.feature-card h3 { font-size: 16.5px; color: var(--text); margin-top: 2px; }
+.feature-card p { font-size: 13.6px; color: var(--muted); line-height: 1.68; }
+
+/* Design Principles 2-Column Split */
+.design-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.design-col {
+  padding: 22px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.design-col h3 {
+  font-size: 16px;
+  color: var(--text);
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.design-col h3 span {
+  font-size: 11px;
+  color: var(--accent-soft);
+  font-family: var(--mono);
+  letter-spacing: 0.08em;
+}
+.principles { display: grid; gap: 16px; }
+.principles > div {
+  padding-left: 14px;
+  border-left: 2px solid rgba(157, 188, 255, 0.34);
+}
+.design-col.visual-col .principles > div { border-left-color: rgba(245, 212, 138, 0.42); }
+.principles dt { font-size: 14.5px; font-weight: 600; color: var(--text); }
+.principles dd { font-size: 13.5px; color: var(--muted); margin-top: 5px; line-height: 1.65; }
+
+/* Author Role Grid */
+.author-lead {
+  font-size: 14.5px;
+  color: #c5d3ec;
+  margin-bottom: 18px;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(245, 212, 138, 0.22);
+  background: linear-gradient(135deg, rgba(245, 212, 138, 0.08), rgba(15, 24, 43, 0.55));
+}
+.author-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+}
+.author-grid li {
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--card);
+}
+.author-grid li strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.author-grid li strong em {
+  font-style: normal;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent-soft);
+  background: rgba(255, 122, 102, 0.14);
+  padding: 2px 7px;
+  border-radius: var(--pill);
+}
+.author-grid li p { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+
+/* Architecture Visual Flow */
+.arch-diagram {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr auto 1fr;
+  align-items: stretch;
+  gap: 12px;
+  margin: 18px 0 24px;
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line-strong);
+  background: rgba(8, 13, 25, 0.72);
+}
+.arch-node {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: rgba(20, 31, 54, 0.75);
+}
+.arch-node.center {
+  border-color: rgba(255, 138, 118, 0.36);
+  background: linear-gradient(155deg, rgba(255, 122, 102, 0.10), rgba(20, 31, 54, 0.85));
+}
+.arch-node.storage {
+  border-color: rgba(137, 215, 255, 0.30);
+  background: linear-gradient(155deg, rgba(137, 215, 255, 0.08), rgba(20, 31, 54, 0.85));
+}
+.arch-label {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: var(--cold);
+  margin-bottom: 6px;
+}
+.arch-node h4 { font-size: 15px; color: var(--text); margin-bottom: 6px; }
+.arch-node p { font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.arch-arrow {
+  display: grid;
+  place-items: center;
+  color: var(--cold);
+  font-size: 18px;
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+/* Source Directory Table */
+.sub-heading {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text);
+  margin: 24px 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sub-heading::before {
+  content: "";
+  width: 4px;
+  height: 16px;
+  border-radius: 4px;
+  background: linear-gradient(to bottom, var(--accent), var(--gold));
+}
+.source-list {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: rgba(9, 15, 28, 0.68);
+  overflow: hidden;
+}
+.source-list > div {
+  display: grid;
+  grid-template-columns: minmax(0, 260px) minmax(0, 1fr);
+  gap: 10px 18px;
+  padding: 13px 18px;
+  border-top: 1px solid var(--line);
+  align-items: baseline;
+}
+.source-list > div:first-child { border-top: 0; }
+.source-list dt { font-size: 13.5px; }
+.source-list dd { font-size: 13.5px; color: var(--muted); line-height: 1.65; }
+
+/* Keyboard Shortcuts Strip */
+.kbd-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.kbd-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: var(--pill);
+  border: 1px solid var(--line);
+  background: rgba(15, 24, 43, 0.72);
+  font-size: 12px;
+  color: var(--muted);
+}
+kbd {
+  display: inline-block;
+  min-width: 22px;
+  text-align: center;
+  padding: 1px 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: #f3f7ff;
+  background: #17243f;
+  border: 1px solid rgba(157, 188, 255, 0.35);
+  border-radius: 6px;
+}
+
+/* Footer */
+.doc-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 8px 0;
+  color: var(--subtle);
+  font-size: 12.5px;
+}
+
+/* Reveal animation */
+.reveal { opacity: 1; transform: none; transition: opacity 520ms cubic-bezier(.16,1,.3,1), transform 520ms cubic-bezier(.16,1,.3,1); }
+.js-ready .reveal:not(.in-view) { opacity: 0; transform: translateY(14px); }
+
+@media (max-width: 860px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .qr-card { justify-self: start; grid-template-columns: auto 1fr; text-align: left; align-items: center; padding: 14px 18px; }
+  .metrics-strip, .photo-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .photo-strip .photo-tile:last-child { grid-column: span 2; aspect-ratio: 21 / 9; }
+  .story-grid, .design-split { grid-template-columns: 1fr; }
+  .arch-diagram { grid-template-columns: 1fr; }
+  .arch-arrow { transform: rotate(90deg); }
+  .toc-cta { display: none; }
+}
+@media (max-width: 640px) {
+  .toc-wrap { top: 8px; }
+  .toc-brand span { display: none; }
+  .hero { padding: 26px 20px 24px; }
+  .section { padding: 24px 20px; }
+  .hero-logo { width: 62px; height: 62px; }
+  .access-grid, .feature-grid, .author-grid, .source-list > div { grid-template-columns: 1fr; }
+  .url-bar { border-radius: 14px; flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js-ready .reveal:not(.in-view) { opacity: 1; transform: none; }
+  .photo-tile:hover img, .access-card:hover, .feature-card:hover { transform: none; }
+}
+@media print {
+  body { background: #fff; color: #111; }
+  #starfield, .toc-wrap { display: none; }
+  .surface, .access-card, .feature-card, .story-card, .design-col, .author-grid li, .arch-node {
+    background: #fff !important; color: #111 !important; border-color: #d0d7e2 !important; box-shadow: none !important;
+  }
+  .hero h1 { color: #111; background: none; -webkit-background-clip: initial; }
+  p, dd, small, .access-note { color: #333 !important; }
+}
+</style>
+</head>
+<body>
+<canvas id="starfield" aria-hidden="true"></canvas>
+
+<div class="toc-wrap">
+  <nav class="toc-bar" aria-label="项目说明目录">
+    <a class="toc-brand" href="#top">
+      <img src="./离线演示/brand-mark.png" width="28" height="28" alt="">
+      <span>拾光地球</span>
+    </a>
+    <div class="toc-links">
+      <a href="#purpose">项目目标</a>
+      <a href="#features">核心功能</a>
+      <a href="#design">设计思路</a>
+      <a href="#author">作者工作</a>
+      <a href="#delivery">架构与源码</a>
+    </div>
+    <a class="toc-cta" href="https://shiguang-earth.litawang271.workers.dev/" target="_blank" rel="noopener noreferrer">打开线上版 ↗</a>
+  </nav>
+</div>
+
+<main id="top">
+  <!-- Hero -->
+  <header class="surface hero">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badges">
+          <span class="pill-badge coral">VIBE CODING 课程项目</span>
+          <span class="pill-badge live"><i aria-hidden="true"></i>CLOUDFLARE WORKERS 独立在线</span>
+          <span class="pill-badge">3D INTERACTIVE TRAVEL ATLAS</span>
+        </div>
+        <div class="hero-brand">
+          <img class="hero-logo" src="./离线演示/brand-mark.png" width="82" height="82" alt="拾光地球 Logo">
+          <div>
+            <h1>拾光地球</h1>
+            <p class="hero-en">SHIGUANG · 3D TRAVEL FOOTPRINT &amp; MEMORY ATLAS</p>
+          </div>
+        </div>
+        <p class="hero-sub">把走过的地点、日期、照片、航线与当时心境留在同一颗可旋转的 3D 星球上——支持大气光影切换、心愿清单、成就统计、高清海报与明信片生成，以及跨设备云端同步。</p>
+
+        <div class="access-grid">
+          <div class="access-card featured">
+            <div class="access-actions">
+              <a id="onlineSite" aria-describedby="onlineNotice" class="btn primary" href="https://shiguang-earth.litawang271.workers.dev/" target="_blank" rel="noopener noreferrer">✦ 打开在线网站</a>
+            </div>
+            <p class="access-note" id="onlineNotice">已独立部署在 Cloudflare Workers，<strong>无需登录 ChatGPT</strong>，可直接注册拾光地球账号并实现电脑与手机跨设备云端同步。</p>
+          </div>
+          <div class="access-card">
+            <div class="access-actions">
+              <a class="btn" href="./离线演示/index.html" aria-describedby="offlineNotice">打开离线演示 →</a>
+            </div>
+            <p class="access-note" id="offlineNotice">双击本地即可体验全部 3D 地球、心愿清单、统计成就、海报生成与本地存储功能（访客模式，无云端账号）。</p>
+          </div>
+        </div>
+
+        <div class="url-bar">
+          <span id="siteUrlText">https://shiguang-earth.litawang271.workers.dev/</span>
+          <button type="button" id="copyUrlBtn" class="btn ghost">复制链接</button>
+        </div>
+      </div>
+
+      <figure id="siteQr" class="qr-card" hidden>
+        <div class="qr-frame">
+          <span class="qr-corners" aria-hidden="true"></span>
+          <canvas id="qrCanvas" aria-label="在线网站二维码"></canvas>
+        </div>
+        <figcaption>手机扫码直达站点<small>支持移动端手势旋转与扫码传图</small></figcaption>
+      </figure>
+    </div>
+
+    <div class="metrics-strip" aria-label="项目技术亮点">
+      <div class="metric-box">
+        <strong class="cyan">WebGL + Canvas</strong>
+        <small>大气散射与 3D 高空航线双层渲染</small>
+      </div>
+      <div class="metric-box">
+        <strong class="gold">0 第三方依赖</strong>
+        <small>原生 HTML / CSS / JS 轻量化构建</small>
+      </div>
+      <div class="metric-box">
+        <strong class="coral">D1 + KV 混合云</strong>
+        <small>免费版免绑卡全栈账号与大图同步</small>
+      </div>
+      <div class="metric-box">
+        <strong>在线 + 离线双交付</strong>
+        <small>支持 JSON 备份、海报与明信片导出</small>
+      </div>
+    </div>
+  </header>
+
+  <!-- Visual Demo Strip -->
+  <section class="photo-strip reveal" aria-label="内置高清风景示例预览">
+    <figure class="photo-tile">
+      <img src="./离线演示/demo-photos/shanghai-bund.jpg" alt="上海外滩与陆家嘴示例照片" loading="lazy">
+      <figcaption><span>上海 · 外滩</span><small>★ 5</small></figcaption>
+    </figure>
+    <figure class="photo-tile">
+      <img src="./离线演示/demo-photos/kyoto-inari.webp" alt="京都伏见稻荷示例照片" loading="lazy">
+      <figcaption><span>京都 · 稻荷</span><small>★ 5</small></figcaption>
+    </figure>
+    <figure class="photo-tile">
+      <img src="./离线演示/demo-photos/kyoto-arashiyama.webp" alt="京都岚山竹林示例照片" loading="lazy">
+      <figcaption><span>京都 · 岚山</span><small>春日巡礼</small></figcaption>
+    </figure>
+    <figure class="photo-tile">
+      <img src="./离线演示/demo-photos/paris-eiffel.webp" alt="巴黎埃菲尔铁塔示例照片" loading="lazy">
+      <figcaption><span>巴黎 · 铁塔</span><small>★ 4</small></figcaption>
+    </figure>
+    <figure class="photo-tile">
+      <img src="./离线演示/demo-photos/paris-seine.webp" alt="巴黎塞纳河日落示例照片" loading="lazy">
+      <figcaption><span>巴黎 · 塞纳河</span><small>秋日漫步</small></figcaption>
+    </figure>
+  </section>
+
+  <!-- 01 Purpose -->
+  <section class="surface section reveal" id="purpose" aria-labelledby="purpose-title">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker"><em>01</em> / PROBLEM &amp; VISION</div>
+        <h2 id="purpose-title">项目希望解决的问题</h2>
+      </div>
+      <p class="section-desc">把散落在相册、日历与备忘录里的旅行记忆，重新收束到同一颗可交互的星球。</p>
+    </div>
+    <div class="story-grid">
+      <article class="story-card">
+        <span class="story-num">PAIN POINT · 01</span>
+        <h3>回忆碎片散落各处</h3>
+        <p>一次旅行结束后，照片留在手机相册里，日期记在日历上，路线和感想散在不同应用中。隔一段时间想回看，常常要先翻照片，再回想拍于哪一天、哪座城。</p>
+      </article>
+      <article class="story-card">
+        <span class="story-num">SOLUTION · 02</span>
+        <h3>用地球串联时间与感受</h3>
+        <p>把<strong>地点、时间和当时的感受</strong>放回同一张地图。哪怕只记下地点和大致时间，也能在地球上留下一颗光点；既可以从地球直接点击回顾，也能顺着时间线翻找往年旅程。</p>
+      </article>
+      <article class="story-card">
+        <span class="story-num">DUAL SCALE · 03</span>
+        <h3>兼顾全局与微观双尺度</h3>
+        <p>城市足迹展示具体去过哪里与航线轨迹，国家足迹帮我快速看遍到访过的国家或地区；搭配「心愿清单」，让地球同时承载走过的记忆与向往的远方。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 02 Features -->
+  <section class="surface section reveal" id="features" aria-labelledby="features-title">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker"><em>02</em> / CAPABILITIES</div>
+        <h2 id="features-title">已经实现的核心功能</h2>
+      </div>
+      <p class="section-desc">从 WebGL 地球视觉、双状态足迹记录，到数据成就、海报工坊与全栈云同步的完整闭环。</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <div class="feature-top">
+          <span class="feature-icon cyan" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a13.5 13.5 0 0 1 0 18M12 3a13.5 13.5 0 0 0 0 18"/></svg>
+          </span>
+          <span class="feature-tag">WebGL · 光影与航线</span>
+        </div>
+        <h3>交互式 3D 地球与大气光影</h3>
+        <p>地球支持缓慢自转、带惯性阻尼的鼠标拖动、双击平滑聚焦、滚轮/双指缩放与全局快捷键。WebGL 着色器提供瑞利大气边缘光晕与晨昏线暖色过渡，可在「实时昼夜 / 全域明亮 / 星夜模式」间自由切换。</p>
+        <p>区分「已点亮足迹（金色光点）」与「心愿清单（极光青菱形）」，悬停显示带封面缩略图的预览卡片；支持立体高空弧线航线（带动态流光）、国家着色、中英文地名、经纬网与探索时间轴。</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-top">
+          <span class="feature-icon coral" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s-6.5-5.2-6.5-11a6.5 6.5 0 1 1 13 0c0 5.8-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>
+          </span>
+          <span class="feature-tag">分步向导 · 双状态</span>
+        </div>
+        <h3>分步点亮、心愿清单与拖拽上传</h3>
+        <p>「点亮新地点」支持直接记录已到访足迹或收藏心愿目的地，提供热门城市一键快捷选点、内置城市检索、地球直接落针及联网搜索。顶部可点击步骤胶囊直达任意步骤，心愿地点支持一键转为已到访。</p>
+        <p>支持照片拖拽与批量上传、自动生成缩略图与封面切换；可补充所属旅程（自动连线）、结束日期、同行人、花费、天气、快捷标签芯片和推荐避坑。</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-top">
+          <span class="feature-icon gold" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19h16M7 16V9m5 7V5m5 11v-4"/></svg>
+          </span>
+          <span class="feature-tag">数据洞察 · 8 枚徽章</span>
+        </div>
+        <h3>时间线、数据统计与成就徽章</h3>
+        <p>左侧 4 格统计实时汇总足迹、国家/地区、Haversine 球面累计里程与照片数；支持全部/已点亮/心愿状态切换、动态标签芯片、关键词、年份、旅程与评分多维筛选。</p>
+        <p>「统计与成就」面板提供全球占比、绕地球赤道圈数、大洲探索进度条、年度足迹柱状图、挚爱目的地榜单、8 枚旅行者成就徽章，以及 JSON 数据一键导出与合并导入备份。</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-top">
+          <span class="feature-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 15-4.5-4.5L7 20"/></svg>
+          </span>
+          <span class="feature-tag">高清 PNG · 3D 相册</span>
+        </div>
+        <h3>分享海报工坊、明信片与高清相册</h3>
+        <p>内置高清 PNG「分享海报工坊」，可实时截取当前 3D 地球画面，生成包含足迹统计、地点标签与二维码的 1080×1520 旅行海报（深空夜幕 / 星河金辉双配色）；每条记录还可导出专属旅行明信片。</p>
+        <p>旅行详情内置 3D 透视左右滑动相册，支持拖拽传图、设封面、按原图尺寸缩放查看、下载原图，以及在线版手机扫码传图。</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-top">
+          <span class="feature-icon coral" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="6,4 20,12 6,20"/></svg>
+          </span>
+          <span class="feature-tag">影院播放 · 随机漫游</span>
+        </div>
+        <h3>影院级回忆播放与随机漫游</h3>
+        <p>回忆播放按时间串起旅途站点，地球逐站转向、放大、停留并飞向下一站；卡片内置进度条、本段与累计飞行里程、旅途感想摘要，并支持上一站/下一站、暂停继续和 0.75× / 1× / 1.5× 倍速切换。</p>
+        <p>地球操控栏提供「随机漫游」按钮与快捷键指南，配合实时经纬度遥测栏，带来太空观测站般的浏览仪式感。</p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-top">
+          <span class="feature-icon gold" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18a4.5 4.5 0 0 1-.5-8.97A5.5 5.5 0 0 1 17.2 8 4 4 0 0 1 18 16H7Z"/><path d="M12 12v7m-3-3 3 3 3-3"/></svg>
+          </span>
+          <span class="feature-tag">独立账号 · 跨端同步</span>
+        </div>
+        <h3>访客模式与多设备云端同步</h3>
+        <p>访客打开页面即可浏览内置示例或在当前浏览器保存记录与原图。在线版已彻底脱离 ChatGPT 身份限制，支持直接注册账号、登录、修改密码与退出登录。</p>
+        <p>同一账号可在电脑与手机浏览器间自动同步旅行记录与原图照片，并通过乐观版本锁与三方合并策略避免多窗口修改冲突。</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- 03 Design -->
+  <section class="surface section reveal" id="design" aria-labelledby="design-title">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker"><em>03</em> / DESIGN PHILOSOPHY</div>
+        <h2 id="design-title">功能与界面设计思路</h2>
+      </div>
+      <p class="section-desc">以「Overture Nocturne」暗夜观测台美学为基底，让视觉层次服务于地球与照片本身。</p>
+    </div>
+    <div class="design-split">
+      <div class="design-col">
+        <h3>功能设计原则 <span>UX PRINCIPLES</span></h3>
+        <dl class="principles">
+          <div>
+            <dt>把地图当成旅行日记的目录</dt>
+            <dd>一个地点同时关联坐标、日期、状态、感想、评分与照片。想按空间回看时从地球光点进入，想按时间查找时从侧栏打开同一条记录，地图、相册与时间线天然合一。</dd>
+          </div>
+          <div>
+            <dt>把必填步骤压到最少</dt>
+            <dd>热门城市芯片、城市检索与地图落针覆盖不同精度需求；日期支持仅记月份、不详或心愿计划，满足补记旧旅行的真实习惯，更多细节留作按需补充。</dd>
+          </div>
+          <div>
+            <dt>给每种回看与分享留一个入口</dt>
+            <dd>国家视图看全局，城市视图找站点，时间线与标签适合检索，回忆播放适合沉浸重温，海报工坊与明信片则把私人足迹转化为可分享的视觉纪念品。</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="design-col visual-col">
+        <h3>界面与交互设计 <span>VISUAL SYSTEM</span></h3>
+        <dl class="principles">
+          <div>
+            <dt>突出地球、大气与足迹光点</dt>
+            <dd>深空星空包围带大气散射辉光的 3D 地球，金色已点亮足迹、极光青心愿菱形与珊瑚色主操作在暗色背景中层次分明；面板统一采用磨砂玻璃质感与柔和圆角。</dd>
+          </div>
+          <div>
+            <dt>让界面随着观察距离呼吸</dt>
+            <dd>全景视图保留时间线、统计与地图设置便于探索；放大到近景时，顶栏、侧栏与文字自动沿边缘优雅退场，把整块屏幕让给地球与细粒度省界地名。</dd>
+          </div>
+          <div>
+            <dt>让照片与数据成为情绪焦点</dt>
+            <dd>详情相册采用居中大图与 3D 透视侧翼预览，回忆播放将照片卡片与实时飞行航程并排呈现，使每一段记忆既有地理坐标，也有温度与质感。</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 Author Work -->
+  <section class="surface section reveal" id="author" aria-labelledby="author-title">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker"><em>04</em> / HUMAN-IN-THE-LOOP</div>
+        <h2 id="author-title">我在 Vibe Coding 中的核心工作</h2>
+      </div>
+    </div>
+    <p class="author-lead">我从个人旅行记录的真实使用场景出发，通过自然语言、界面截图与视觉参考不断定义和校准想要的体验。AI 协助将需求落地到页面、渲染、交互与云端存储中，我则围绕真实操作手感持续做产品决策与细节取舍。</p>
+    <ul class="author-grid">
+      <li>
+        <strong><em>01</em> 定义产品结构</strong>
+        <p>确定以「地点」为核心记录单元，打通 3D 地图、时间线与详情相册；进一步扩展城市/国家双观察尺度、已点亮/心愿双状态、里程统计与成就体系。</p>
+      </li>
+      <li>
+        <strong><em>02</em> 做具体交互取舍</strong>
+        <p>提出分步填写、将详细信息留作选填，并允许地图落针自定义名称与仅记月份；明确回忆播放为逐站转向、放大、停留与缩小，每站突出一张代表照片。</p>
+      </li>
+      <li>
+        <strong><em>03</em> 驱动视觉与质感落地</strong>
+        <p>借助界面截图与视觉参考确定侧栏抽拉方式、圆角玻璃层次、深空星空与金色足迹方向以及 Logo 图形元素，并推动相册、海报与明信片的精修打磨。</p>
+      </li>
+      <li>
+        <strong><em>04</em> 面向真实使用与课程交付</strong>
+        <p>重点关注跨设备同步、手机扫码传图、脱离 ChatGPT 独立部署与免付费托管方案，最终同步交付可独立访问的在线版与双击即开的离线演示版。</p>
+      </li>
+    </ul>
+  </section>
+
+  <!-- 05 Architecture & Delivery -->
+  <section class="surface section reveal" id="delivery" aria-labelledby="delivery-title">
+    <div class="section-head">
+      <div>
+        <div class="section-kicker"><em>05</em> / ARCHITECTURE &amp; SOURCE</div>
+        <h2 id="delivery-title">运行方式、技术架构与源码目录</h2>
+      </div>
+    </div>
+
+    <div class="arch-diagram" aria-label="系统技术架构示意">
+      <div class="arch-node">
+        <div class="arch-label">CLIENT · BROWSER</div>
+        <h4>原生前端与双层 3D 引擎</h4>
+        <p>WebGL 渲染球面纹理、实时昼夜与大气散射；Canvas 叠加国界、省界、地名、高空航线与足迹；LocalStorage + IndexedDB 提供完整离线访客能力与原图缩略图缓存。</p>
+      </div>
+      <div class="arch-arrow" aria-hidden="true">⇄</div>
+      <div class="arch-node center">
+        <div class="arch-label">EDGE · CLOUDFLARE WORKERS</div>
+        <h4>静态托管与账号同步 API</h4>
+        <p>Workers Static Assets 全球边缘零费用托管网页资源；Worker API 处理账号注册登录（Web Crypto PBKDF2-SHA256）、IP 限流、会话鉴权与乐观并发版本校验。</p>
+      </div>
+      <div class="arch-arrow" aria-hidden="true">⇄</div>
+      <div class="arch-node storage">
+        <div class="arch-label">STORAGE · D1 + KV</div>
+        <h4>混合云端持久化存储</h4>
+        <p>Cloudflare D1 强一致保存账号、会话、旅行档案与 ≤750KB 小图；Workers KV 流式保存大尺寸照片原图（单张支持至 24MB），全程免费额运行且兼容 R2 扩展。</p>
+      </div>
+    </div>
+
+    <h3 class="sub-heading">在线版与离线版对比</h3>
+    <div class="feature-grid">
+      <article class="feature-card">
+        <h3>在线版 · 完整全栈体验</h3>
+        <p>访问 <a href="https://shiguang-earth.litawang271.workers.dev/" target="_blank" rel="noopener noreferrer">shiguang-earth.litawang271.workers.dev</a> 即可直接使用访客模式或注册独立账号；支持多设备云端同步、修改密码与手机扫码上传照片，全部运行于 Cloudflare 免费额度内。</p>
+      </article>
+      <article class="feature-card">
+        <h3>离线演示 · 零环境双击即开</h3>
+        <p>在 Chrome 或 Edge 中直接打开 <code>离线演示/index.html</code> 即可体验全部 3D 地球交互、心愿清单、数据成就、高清海报/明信片生成与 JSON 备份导出；记录保存在当前浏览器本地。</p>
+      </article>
+    </div>
+
+    <h3 class="sub-heading">快捷操作键位</h3>
+    <div class="kbd-strip" aria-label="网页快捷键一览">
+      <span class="kbd-item"><kbd>/</kbd> 快速搜索</span>
+      <span class="kbd-item"><kbd>N</kbd> 点亮新地点</span>
+      <span class="kbd-item"><kbd>Space</kbd> 暂停自转 / 回忆</span>
+      <span class="kbd-item"><kbd>R</kbd> 回忆播放</span>
+      <span class="kbd-item"><kbd>G</kbd> 随机漫游</span>
+      <span class="kbd-item"><kbd>↑↓←→</kbd> / <kbd>+ -</kbd> 操控地球</span>
+      <span class="kbd-item"><kbd>Esc</kbd> 关闭弹窗 / 重置全景</span>
+    </div>
+
+    <h3 class="sub-heading">项目源码目录</h3>
+    <dl class="source-list">
+      <div><dt><code>项目源码/web/</code></dt><dd><code>index.html</code> 与 <code>style.css</code> 定义页面结构与 Overture Nocturne 视觉系统；<code>app.js</code> 联动地球交互、时间线、航线与影院回忆播放；<code>earth-*.js</code> 负责 WebGL 大气地球、天文光照、高分瓦片与国省边界。</dd></div>
+      <div><dt><code>项目源码/web/travel-*.js</code></dt><dd>模块化拆分 <code>travel-wizard.js</code>（分步记录与心愿清单）、<code>travel-album.js</code>（相册与拖拽上传）、<code>travel-photo-store.js</code>（IndexedDB 原图存储）、<code>travel-account.js</code>（云端同步）及 <code>travel-extras.js</code>（统计仪表盘、8 枚成就徽章、海报/明信片渲染与 JSON 备份）。</dd></div>
+      <div><dt><code>项目源码/worker/index.mjs</code></dt><dd>Cloudflare Worker 服务端入口，提供独立账号注册登录、PBKDF2 密码哈希、会话鉴权、D1 + KV 混合存档与照片上传下载接口。</dd></div>
+      <div><dt><code>项目源码/drizzle/</code> &amp; <code>scripts/</code></dt><dd>包含 D1 数据库表结构迁移 SQL（<code>0000_travel_accounts.sql</code>）与静态资源打包脚本（<code>build.mjs</code>）。</dd></div>
+      <div><dt><code>离线演示/</code></dt><dd>与在线版完全同步的免服务端本地演示包，内置字体、地图矢量数据与 5 张高清示例风景图。</dd></div>
+    </dl>
+  </section>
+
+  <footer class="doc-footer">
+    <span>拾光地球 · Vibe Coding 课程交付文档</span>
+    <span>在线托管：Cloudflare Workers + D1 + KV · 本地可完全离线阅读</span>
+  </footer>
+</main>
+
+<script src="./离线演示/qrcode-generator.js"></script>
+<script>
+// Generate crisp offline QR code
+if (typeof qrcode === 'function') {
+  const code = qrcode(0, 'M');
+  code.addData(document.getElementById('onlineSite').href);
+  code.make();
+  const canvas = document.getElementById('qrCanvas');
+  const scale = 8, margin = 4, count = code.getModuleCount();
+  canvas.width = canvas.height = (count + margin * 2) * scale;
+  const context = canvas.getContext('2d');
+  if (context) {
+    context.fillStyle = '#ffffff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#0c1324';
+    for (let row = 0; row < count; row++) {
+      for (let col = 0; col < count; col++) {
+        if (code.isDark(row, col)) context.fillRect((col + margin) * scale, (row + margin) * scale, scale, scale);
+      }
+    }
+    document.getElementById('siteQr').hidden = false;
+  }
+}
+
+// Copy URL button
+const copyBtn = document.getElementById('copyUrlBtn');
+if (copyBtn) {
+  copyBtn.addEventListener('click', async () => {
+    const url = document.getElementById('siteUrlText').textContent.trim();
+    try {
+      await navigator.clipboard.writeText(url);
+      copyBtn.textContent = '已复制 ✓';
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      copyBtn.textContent = '已复制 ✓';
+    }
+    setTimeout(() => { copyBtn.textContent = '复制链接'; }, 2000);
+  });
+}
+
+// Subtle static/ambient starfield matching the 3D Earth theme
+(function paintStars() {
+  const c = document.getElementById('starfield');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  if (!ctx) return;
+  let seed = 20261215;
+  const rand = () => { seed = (Math.imul(1664525, seed) + 1013904223) >>> 0; return seed / 4294967296; };
+  const stars = Array.from({ length: 160 }, () => ({
+    x: rand(), y: rand(), r: 0.4 + rand() * 1.3, a: 0.14 + rand() * 0.55,
+    hue: rand() > 0.8 ? '245,212,138' : rand() > 0.5 ? '185,214,255' : '225,235,255'
+  }));
+  function draw() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth, h = window.innerHeight;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    for (const s of stars) {
+      ctx.fillStyle = `rgba(${s.hue},${s.a})`;
+      ctx.beginPath();
+      ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  draw();
+  window.addEventListener('resize', draw);
+})();
+
+// Scroll-spy active nav & gentle reveal
+document.documentElement.classList.add('js-ready');
+const sections = [...document.querySelectorAll('section[id]')];
+const navLinks = [...document.querySelectorAll('.toc-links a')];
+if ('IntersectionObserver' in window) {
+  const revealObs = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in-view');
+        revealObs.unobserve(entry.target);
+      }
+    }
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el));
+
+  const spyObs = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.isIntersecting) {
+        const id = entry.target.id;
+        navLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + id));
+      }
+    }
+  }, { rootMargin: '-28% 0px -58% 0px' });
+  sections.forEach(s => spyObs.observe(s));
+} else {
+  document.querySelectorAll('.reveal').forEach(el => el.classList.add('in-view'));
+}
+</script>
+</body>
+</html>

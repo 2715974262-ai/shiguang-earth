@@ -1,0 +1,294 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>拾光地球 · 3D 旅行足迹与回忆地图</title><meta name="theme-color" content="#0a0f1f"><link rel="icon" type="image/png" sizes="64x64" href="./favicon.png"><link rel="stylesheet" href="overture-tokens.css?v=4"><link rel="stylesheet" href="style.css?v=5"></head><body><header class="masthead">
+  <div class="headleft">
+    <a class="brand" href="#globe" aria-label="拾光地球，前往地图">
+      <img class="brand-mark" src="./brand-mark.png" width="42" height="42" alt=""><span class="brand-text"><strong>拾光地球</strong><small class="brand-sub">TRAVEL ATLAS</small></span>
+    </a>
+    <nav class="account-controls" aria-label="旅行账号">
+      <button id="accountLogin" class="secondary" type="button">登录</button>
+      <button id="accountRegister" class="secondary" type="button">注册</button>
+      <button id="accountProfile" class="secondary hidden" type="button"></button>
+    </nav>
+  </div>
+  <div class="headright">
+    <span id="accountSync" class="local-status" role="status">本地旅行档案</span>
+    <button id="posterHeaderBtn" type="button" class="secondary header-poster" title="生成旅行足迹海报">✦ 分享海报</button>
+    <button id="add" type="button" class="primary"><span aria-hidden="true">＋</span> 点亮新地点</button>
+  </div>
+</header>
+<main class="atlas" aria-label="旅行地图和记录">
+  <button id="sidebarHandle" type="button" class="sidebar-handle" aria-label="收起旅行轨迹" aria-controls="sidebar" aria-expanded="true">
+    <span class="sidebar-handle-arrow" aria-hidden="true"></span><span class="sidebar-handle-label">旅行轨迹</span>
+  </button>
+  <aside id="sidebar" aria-labelledby="journalTitle">
+    <div class="sidehead"><div><h2 id="journalTitle">旅行轨迹</h2><p>按时间线回看你的山海足迹</p></div></div>
+    <div class="stats stats-bento" aria-label="当前足迹统计">
+      <div><strong id="places">0</strong><small>足迹</small></div>
+      <div><strong id="countriesCount">0</strong><small>国家</small></div>
+      <div><strong id="distanceStat">0</strong><small>里程 km</small></div>
+      <div><strong id="photos">0</strong><small>照片</small></div>
+    </div>
+    <div class="status-pills" role="group" aria-label="足迹状态筛选">
+      <button type="button" data-status-filter="" aria-pressed="true">全部</button>
+      <button type="button" data-status-filter="visited" aria-pressed="false">✦ 已点亮</button>
+      <button type="button" data-status-filter="wishlist" aria-pressed="false">✧ 心愿清单</button>
+    </div>
+    <div class="filters" aria-label="筛选旅行记录">
+      <div class="search-box"><input id="search" type="search" placeholder="搜索地点、国家或标签（/）" aria-label="搜索旅行记录"></div>
+      <div class="filter-row">
+        <select id="yearFilter" aria-label="筛选年份"><option value="">所有年份</option></select>
+        <select id="ratingFilter" aria-label="筛选评分"><option value="">所有评分</option><option value="5">5 星</option><option value="4">4 星及以上</option><option value="3">3 星及以上</option></select>
+      </div>
+      <select id="tripFilter" aria-label="筛选旅程"><option value="">所有旅程</option></select>
+      <div id="tagChips" class="tag-chips hidden" aria-label="快捷标签筛选"></div>
+      <button id="clearFilters" type="button" class="clear-filters hidden">清除筛选条件 ×</button>
+      <div class="filter-actions">
+        <button id="statsButton" type="button" class="secondary">◈ 统计与成就</button>
+        <button id="replayButton" type="button" class="secondary"><span class="play-mark" aria-hidden="true">▶</span> 回忆播放</button>
+      </div>
+    </div>
+    <div class="listhead"><h3>时间线</h3><span><span id="count">00</span> 条记录</span></div>
+    <div id="timeline"></div>
+  </aside>
+  <section class="world" aria-labelledby="atlasTitle">
+    <div class="viewfinder" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="intro">
+      <span class="intro-badge">3D INTERACTIVE TRAVEL ATLAS</span>
+      <h1 id="atlasTitle">我的<br>旅行地图</h1>
+      <p id="introSummary">点击地球上的光点，重温那段山海旅程。</p>
+    </div>
+    <div id="globe" tabindex="0" role="group" aria-label="互动地球，方向键旋转，加号和减号缩放"></div>
+    <div class="earth-navigation" role="group" aria-label="地球视角">
+      <button id="earthOrbit" type="button" aria-label="开启地球自转" title="切换地球自转（Space）">↻</button>
+      <button id="earthWander" type="button" aria-label="随机漫游到一站" title="随机漫游（G）">✦</button>
+      <button id="earthZoomIn" type="button" aria-label="放大地球" title="放大（+）">＋</button>
+      <button id="earthZoomOut" type="button" aria-label="缩小地球" title="缩小（-）">−</button>
+      <button id="earthReset" type="button" aria-label="重置地球视角" title="返回地球全景（Esc）">⌖</button>
+      <button id="earthHelp" type="button" aria-label="快捷键指南" title="快捷键说明（?）">?</button>
+    </div>
+    <details id="mapSettings" class="footprint-controls" open>
+      <summary><span>地图设置</span><span class="map-settings-indicator" aria-hidden="true"></span></summary>
+      <div class="map-settings-body">
+        <div class="footprint-tabs" role="group" aria-label="足迹视图"><button id="cityView" type="button" aria-pressed="true">城市足迹</button><button id="countryView" type="button" aria-pressed="false">国家足迹</button></div>
+        <div class="map-options">
+          <label class="map-language">地名<select id="mapLanguage"><option value="zh">中文</option><option value="en">English</option></select></label>
+          <label class="earth-grid-option"><input type="checkbox" id="earthGrid"> 经纬网</label>
+        </div>
+        <div class="map-options map-options-extra">
+          <label class="map-language">光照<select id="earthLighting"><option value="realtime">实时昼夜</option><option value="day">全域明亮</option><option value="night">星夜模式</option></select></label>
+          <label class="map-language">航线<select id="earthRoutes"><option value="trip">旅程航线</option><option value="all">全部连线</option><option value="off">隐藏</option></select></label>
+        </div>
+        <div class="footprint-time"><label for="footprintYear">探索时间 <strong id="footprintLabel">全部时间</strong></label><input id="footprintYear" type="range" min="0" max="0" value="0" aria-label="探索时间"><div id="footprintSummary"></div></div>
+      </div>
+    </details>
+    <div class="globehint">拖动旋转 <span>·</span> 滚轮或双指缩放 <span>·</span> 双击聚焦</div>
+    <div class="bottom">
+      <div class="legend"><i></i> 已点亮 <i class="legend-wish"></i> 心愿清单 <i class="legend-dim"></i> 待探索</div>
+      <div id="earthTelemetry" class="earth-telemetry" aria-hidden="true">12.00°N · 105.00°E · 1.0×</div>
+      <div class="earth-credit"><span class="hidden" id="earthCredit">地表影像 / NASA Blue Marble</span><a href="./demo-photos/credits.html" target="_blank" rel="noopener">影像来源</a></div>
+    </div>
+  </section>
+</main>
+<div id="tooltip" class="globe-tooltip hidden"></div>
+<div id="detail" class="drawer hidden"></div>
+<div id="atlasToast" class="atlas-toast hidden" role="status" aria-live="polite"></div>
+
+<div id="statsOverlay" class="overlay hidden"><div class="modal modal-stats" role="dialog" aria-modal="true" aria-labelledby="atlasStatsTitle"><div class="modalhead"><div><span class="eyebrow">ATLAS ANALYTICS</span><h2 id="atlasStatsTitle">旅行统计与成就</h2></div><button id="statsClose" class="icon" type="button" aria-label="关闭旅行统计">×</button></div><div id="statsContent"></div></div></div>
+
+<div id="posterOverlay" class="overlay hidden"><div class="modal modal-poster" role="dialog" aria-modal="true" aria-labelledby="posterTitle">
+  <div class="modalhead"><div><span class="eyebrow">SHARE STUDIO</span><h2 id="posterTitle">生成旅行足迹海报</h2></div><button id="posterClose" class="icon" type="button" aria-label="关闭海报预览">×</button></div>
+  <div class="poster-toolbar">
+    <div class="poster-themes" role="group" aria-label="海报配色">
+      <button type="button" class="secondary" data-poster-theme="nocturne" aria-pressed="true">深空夜幕</button>
+      <button type="button" class="secondary" data-poster-theme="aurora" aria-pressed="false">星河金辉</button>
+    </div>
+    <button type="button" id="posterDownload" class="primary" disabled>下载高清 PNG</button>
+  </div>
+  <p id="posterStatus" class="album-status" role="status"></p>
+  <div class="poster-stage"><img id="posterPreview" class="hidden" alt="生成的旅行海报预览"></div>
+</div></div>
+
+<div id="shortcutsOverlay" class="overlay hidden"><div class="modal modal-shortcuts" role="dialog" aria-modal="true" aria-labelledby="shortcutsTitle">
+  <div class="modalhead"><div><span class="eyebrow">KEYBOARD</span><h2 id="shortcutsTitle">快捷键指南</h2></div><button id="shortcutsClose" class="icon" type="button" aria-label="关闭快捷键指南">×</button></div>
+  <dl class="shortcuts-list">
+    <div><dt><kbd>/</kbd></dt><dd>快速搜索地点、国家或标签</dd></div>
+    <div><dt><kbd>N</kbd></dt><dd>打开「点亮新地点」向导</dd></div>
+    <div><dt><kbd>Space</kbd></dt><dd>切换地球自转 / 暂停回忆播放</dd></div>
+    <div><dt><kbd>R</kbd></dt><dd>开启或停止回忆播放</dd></div>
+    <div><dt><kbd>G</kbd></dt><dd>随机漫游到一处旅行记录</dd></div>
+    <div><dt><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> <kbd>+</kbd><kbd>-</kbd></dt><dd>旋转和缩放 3D 地球</dd></div>
+    <div><dt><kbd>Esc</kbd></dt><dd>关闭弹窗或重置地球全景</dd></div>
+  </dl>
+</div></div>
+
+<div id="replay" class="replay hidden">
+  <div class="replay-photo">
+    <img id="replayImage" class="hidden" alt="旅行回忆照片">
+    <div id="replayEmpty" class="replay-empty hidden">✦<br>这段旅程还没有照片</div>
+    <div class="replay-progress-bar" aria-hidden="true"><i id="replayBar"></i></div>
+  </div>
+  <div class="replay-info">
+    <strong id="replayTitle"></strong>
+    <small id="replayProgress"></small>
+    <small id="replayDistance" class="replay-distance"></small>
+    <p id="replayNote" class="replay-note"></p>
+  </div>
+  <div class="replay-controls">
+    <button id="replayPrev" class="secondary" type="button" aria-label="上一站" title="上一站">‹</button>
+    <button id="replayPause" class="secondary" type="button">暂停</button>
+    <button id="replayNext" class="secondary" type="button" aria-label="下一站" title="下一站">›</button>
+    <button id="replaySpeed" class="secondary" type="button" title="切换播放速度">1×</button>
+    <button id="replayClose" class="icon" type="button" aria-label="关闭回忆播放">×</button>
+  </div>
+</div>
+
+<div id="overlay" class="overlay hidden"><form id="form" class="modal travel-wizard" role="dialog" aria-modal="true" aria-labelledby="formtitle">
+  <div class="modalhead"><div><h2 id="formtitle">点亮新地点</h2></div><button type="button" id="close" class="icon" aria-label="关闭">×</button></div>
+  <div class="wizard-progress"><span id="wizardProgressLabel"></span><div class="wizard-progress-track" aria-hidden="true"><i id="wizardProgress"></i></div></div>
+  <div id="wizardStepPills" class="wizard-step-pills" role="tablist" aria-label="填写步骤"></div>
+  <p id="wizardSummary" class="wizard-summary hidden"></p>
+  <div id="wizardStepArea" class="wizard-step-area">
+    <section class="wizard-step" data-step="location" data-label="地点">
+      <h3 tabindex="-1">你想记录哪里？</h3>
+      <div class="wizard-options wizard-status-toggle" role="group" aria-label="记录状态">
+        <label><input type="radio" name="status" value="visited" checked><span>✦ 已点亮足迹</span></label>
+        <label><input type="radio" name="status" value="wishlist"><span>✧ 加入心愿清单</span></label>
+      </div>
+      <label id="wizardSearchLabel" for="wizardSearch">搜索城市或地点</label>
+      <input id="wizardSearch" type="search" autocomplete="off" placeholder="输入城市名，例如：京都、Shanghai、冰岛" aria-describedby="wizardLocationStatus">
+      <div id="wizardQuickCities" class="quick-chips" aria-label="热门目的地快捷选择"></div>
+      <p id="wizardLocationStatus" role="status">选择搜索结果，或直接在地球上选点。</p>
+      <div id="wizardPlaces" class="wizard-places"></div>
+      <label id="wizardPinNameField" class="hidden" for="wizardPinName">地点名称 <small>必填</small><input id="wizardPinName" type="text" maxlength="100" aria-required="true" placeholder="例如：清水寺、门口的咖啡店"></label>
+      <div class="wizard-location-actions"><button type="button" id="wizardPick" class="secondary">⌖ 在地球上选点</button><button type="button" id="wizardSearchAgain" class="secondary hidden">改用搜索</button><button type="button" id="wizardOnline" class="secondary hidden">联网搜索</button></div>
+      <p id="wizardNetworkNote" class="hidden">点击联网搜索时，地点关键词会发送到 OpenStreetMap。</p>
+    </section>
+    <section class="wizard-step hidden" data-step="time" data-label="时间">
+      <h3 tabindex="-1" id="wizardTimeHeading">什么时候去的？</h3>
+      <div class="wizard-options" role="group" aria-label="到访时间">
+        <label><input type="radio" name="dateMode" value="today"><span>今天</span></label>
+        <label><input type="radio" name="dateMode" value="day"><span>选择日期</span></label>
+        <label><input type="radio" name="dateMode" value="month"><span>只记得月份</span></label>
+        <label><input type="radio" name="dateMode" value="unknown"><span>日期不详 / 计划中</span></label>
+      </div>
+      <label id="wizardDay" class="hidden">到访日期<input name="date" type="date"></label>
+      <label id="wizardMonth" class="hidden">到访月份<input name="month" type="month" placeholder="例如：2024-04"></label>
+    </section>
+    <section class="wizard-step hidden" data-step="title" data-label="标题">
+      <h3 tabindex="-1">给这段旅程起个名字 <small>可选</small></h3>
+      <label>旅行标题<input name="name" maxlength="100" placeholder="留空时使用地点名称"></label>
+    </section>
+    <section class="wizard-step hidden" data-step="note" data-label="感想">
+      <h3 tabindex="-1">想记下什么？ <small>可选</small></h3>
+      <label>旅行感想<textarea name="notes" rows="4" placeholder="一句话、一段经历，或者留到以后再写"></textarea></label>
+    </section>
+    <section class="wizard-step hidden" data-step="rating" data-label="评分">
+      <h3 tabindex="-1">你有多推荐这里？ <small>可选</small></h3>
+      <div class="wizard-options wizard-ratings" role="group" aria-label="推荐指数">
+        <label><input type="radio" name="rating" value="5"><span>★★★★★ 非常推荐</span></label>
+        <label><input type="radio" name="rating" value="4"><span>★★★★☆ 推荐</span></label>
+        <label><input type="radio" name="rating" value="3"><span>★★★☆☆ 不错</span></label>
+        <label><input type="radio" name="rating" value="2"><span>★★☆☆☆ 一般</span></label>
+        <label><input type="radio" name="rating" value="1"><span>★☆☆☆☆ 不推荐</span></label>
+        <label><input type="radio" name="rating" value="" checked><span>暂不评分</span></label>
+      </div>
+    </section>
+    <section class="wizard-step hidden" data-step="photos" data-label="照片">
+      <h3 tabindex="-1">留几张照片 <small>可选</small></h3>
+      <div id="wizardDropZone" class="drop-zone">
+        <p>将照片拖拽到这里，或点击选择文件（支持批量上传）</p>
+        <label class="drop-zone-input"><input name="images" type="file" accept="image/*" multiple></label>
+      </div>
+      <div id="existing"></div>
+    </section>
+    <section class="wizard-step hidden" data-step="details" data-label="细节">
+      <h3 tabindex="-1">补充旅程细节 <small>可选</small></h3>
+      <div class="grid">
+        <label>所属旅程（同名站点自动连航线）<input name="trip" placeholder="例如：东亚春日巡礼"></label>
+        <label>结束日期<input name="endDate" type="date"></label>
+        <label>同行人<input name="companions" placeholder="例如：朋友"></label>
+        <label>花费<input name="cost" placeholder="例如：¥ 3200"></label>
+        <label>天气<input name="weather" placeholder="例如：晴朗微风"></label>
+        <label>标签<input name="tags" placeholder="例如：美食、摄影"></label>
+      </div>
+      <div id="wizardTagChips" class="quick-chips" aria-label="快捷标签"></div>
+      <label>推荐与避坑<textarea name="tips" rows="2" placeholder="餐厅、交通或其他建议"></textarea></label>
+    </section>
+  </div>
+  <p id="wizardError" class="wizard-error hidden" role="alert"></p>
+  <div class="wizard-nav">
+    <button type="button" class="secondary wizard-arrow" id="wizardBack" aria-label="上一步">← <span>上一步</span></button>
+    <button type="button" class="wizard-quick hidden" id="wizardQuick">直接点亮</button>
+    <button type="button" class="primary wizard-arrow" id="wizardNext"><span>下一步</span> →</button>
+  </div>
+</form></div>
+
+<div id="albumOverlay" class="overlay hidden">
+  <section class="modal travel-album" role="dialog" aria-modal="true" aria-labelledby="albumTitle">
+    <div class="modalhead album-heading"><div><h2 id="albumTitle">旅行相册</h2><p id="albumCount"></p></div><button type="button" id="albumClose" class="icon" aria-label="关闭相册">×</button></div>
+    <div id="albumCollection">
+      <div class="album-toolbar">
+        <button type="button" class="secondary" id="albumUpload">从本机添加</button>
+        <input type="file" id="albumFiles" accept="image/*,.heic,.heif" multiple class="hidden">
+        <button type="button" class="primary" id="albumPhone">扫码在手机上传</button>
+        <span class="album-drop-tip">支持直接拖拽照片到此窗口上传</span>
+      </div>
+      <section id="albumScanPanel" class="album-scan hidden">
+        <div><h3>手机扫码</h3><p id="albumScanStatus" role="status" aria-live="polite"></p>
+          <label id="albumAddress" class="hidden">手机上传地址<input id="albumPhoneLink" readonly></label><div class="album-scan-actions"><button type="button" id="albumStopScan" class="secondary">结束扫码</button></div>
+        </div>
+        <canvas id="albumQR" class="hidden" aria-label="手机照片上传二维码"></canvas>
+      </section>
+      <p id="albumStatus" class="album-status" role="status" aria-live="polite"></p>
+      <div id="albumGrid" class="album-grid"></div>
+    </div>
+    <div id="albumViewer" class="hidden">
+      <div class="album-toolbar album-viewer-tools">
+        <button type="button" class="secondary" id="albumBack">← 返回相册</button>
+        <button type="button" class="secondary" id="albumOriginalSize">原图大小</button>
+        <a id="albumDownload" class="secondary" download>下载原图</a>
+      </div>
+      <div id="albumViewport" class="album-viewport"><img id="albumOriginal" alt="旅行原图"></div>
+      <p id="albumViewerStatus" class="album-status" role="status"></p>
+      <div class="album-viewer-nav"><button id="albumPrevious" type="button" class="icon" aria-label="上一张">‹</button><span id="albumViewerNumber"></span><button id="albumNext" type="button" class="icon" aria-label="下一张">›</button></div>
+    </div>
+  </section>
+</div>
+
+<dialog id="accountDialog" class="account-dialog modal" aria-labelledby="accountDialogTitle">
+  <div class="modalhead">
+    <h2 id="accountDialogTitle">登录账号</h2>
+    <button id="accountClose" type="button" class="icon" aria-label="关闭账号窗口">×</button>
+  </div>
+  <form id="accountForm" class="hidden">
+    <label for="accountUsername">账号</label>
+    <input id="accountUsername" name="username" autocomplete="username" required maxlength="32" autocapitalize="off" spellcheck="false">
+    <label for="accountPassword">密码</label>
+    <input id="accountPassword" name="password" type="password" autocomplete="current-password" required maxlength="128">
+    <label id="accountImportRow" class="account-import"><input id="accountImport" type="checkbox" checked> 将此浏览器的存档导入空账号</label>
+    <button type="submit" id="accountSubmit" class="primary">登录</button>
+  </form>
+  <section id="accountActions" class="account-actions hidden">
+    <p>当前账号 <strong id="accountUsernameDisplay"></strong></p>
+    <div>
+      <button id="accountRetry" type="button" class="secondary">立即同步</button>
+      <button id="accountChangePassword" type="button" class="secondary">修改密码</button>
+      <button id="accountLogout" type="button" class="secondary">退出登录</button>
+    </div>
+  </section>
+  <form id="accountPasswordForm" class="hidden">
+    <input id="accountPasswordUsername" name="username" autocomplete="username" type="text" class="hidden" readonly>
+    <label for="accountCurrentPassword">当前密码</label>
+    <input id="accountCurrentPassword" name="current-password" type="password" autocomplete="current-password" required maxlength="128">
+    <label for="accountNewPassword">新密码</label>
+    <input id="accountNewPassword" name="new-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" aria-describedby="accountPasswordHint">
+    <p id="accountPasswordHint">8–128 个字符。修改后，其他浏览器需要重新登录。</p>
+    <label for="accountConfirmPassword">确认新密码</label>
+    <input id="accountConfirmPassword" name="confirm-password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+    <div class="account-password-actions">
+      <button type="button" id="accountPasswordBack" class="secondary">返回</button>
+      <button type="submit" class="primary">保存新密码</button>
+    </div>
+  </form>
+  <p id="accountDialogStatus" role="status"></p>
+</dialog>
+<script src="countries.js"></script><script src="country-owners.js"></script><script src="cities.js"></script><script src="city-location.js"></script><script src="earth-texture.js"></script><script src="earth-astronomy.js"></script><script src="earth-tiles.js"></script><script src="earth-surface.js"></script><script src="earth-provinces.js"></script><div id="wizardMapPrompt" class="hidden" role="status">点击地球选定位置，随后填写地点名称<button type="button" id="wizardPickCancel" class="secondary">返回填写</button></div><script src="travel-record-dates.js"></script><script src="travel-photo-store.js?v=4"></script><script src="qrcode-generator.js"></script><script src="travel-album.js"></script><script src="travel-wizard.js"></script><script src="travel-account.js"></script><script src="travel-extras.js?v=5"></script><script src="app.js?v=4"></script><script src="overture-ui.js?v=4"></script></body></html>
